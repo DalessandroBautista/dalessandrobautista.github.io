@@ -1,16 +1,18 @@
 # Portfolio de Bautista D'Alessandro
 
-Portfolio en pixel art ambientado en La Plata de noche. El monitor abre un radar
-interactivo. También se puede entrar directamente a la galería, el CV y los
-canales de contacto. Las flechas izquierda y derecha cambian la señal del radar.
-Escape vuelve a la galería desde una ficha o al inicio desde otra pantalla.
+Una habitación violeta en 3D, de noche y con lluvia, con La Plata del otro lado de
+la ventana. Cada objeto del escritorio es un proyecto; la señal en el cielo abre
+"Sobre mí" (perfil, experiencia, formación y CV) y el teléfono rojo, el contacto.
 
 ## Stack
 
-- React 18 + Vite 5
-- Escenas WebP, animaciones CSS y soporte para movimiento reducido
-- `lucide-react` para iconografía
+- JavaScript sin framework y Vite 5
+- three.js: la escena se dibuja a baja resolución con tramado a 16 colores
+- WebAudio: la lluvia y los truenos se sintetizan, no hay archivos de audio
 - ESLint para lint
+
+Respeta `prefers-reduced-motion`. Sin WebGL muestra la escena como imagen fija, con
+los mismos carteles y fichas.
 
 ## Requisitos
 
@@ -43,11 +45,18 @@ Los datos de perfil y proyectos viven en `src/portfolio/content.js`:
   `${import.meta.env.BASE_URL}cv.pdf` (y `cv-en.pdf`); en `content.js`
   sólo se guarda el nombre del archivo, sin barra inicial.
 - `projects` reúne Qué Hay, Copa del Pueblo, Ludivo, BurgerMaps, OrbWisp y
-  Diagonal. Para sumar una ficha, agregá su imagen en `public/noche/<id>.webp`,
-  su ícono y su posición en el radar en `src/App.jsx`. Los puntos del radar son
-  ilustrativos. El enlace directo de una ficha es `#proyecto/<id>`.
-- Las rutas principales son `#inicio`, `#radar`, `#proyectos`, `#cv` y `#contacto`.
-  Las rutas anteriores de las islas también abren las fichas.
+  Diagonal. Para sumar uno, agregá su cartel en `src/habitacion/fichas.js` y su
+  objeto en `src/habitacion/escena.js` (`obj`, `DEST` y `ALTO`).
+- Cada ficha tiene enlace directo: `#que-hay`, `#ludivo`, `#sobre-mi`, `#contacto`.
+  Los enlaces de los diseños anteriores (`#cv`, `#proyecto/<id>`, `#isla/<id>`)
+  siguen funcionando.
+
+## La ciudad
+
+`src/habitacion/datos/` tiene sólo la parte de La Plata que se ve por la ventana. Se
+genera con `node scripts/recortar-ciudad.mjs <carpeta>` a partir de `ciudad.json` y
+`ciudad.bin` de Diagonal. Los datos son © colaboradores de OpenStreetMap y Microsoft
+(ODbL): el crédito tiene que quedar visible en la página.
 
 ## Deploy en GitHub Pages
 
@@ -72,10 +81,10 @@ sin 404. El PDF vive en `public/` y Vite lo copia a `dist/`.
 
 ```
 public/                 archivos estáticos (CV, favicon)
-src/App.jsx             composición general y navegación
-src/portfolio/          contenido y escena del portfolio
-public/noche/           escenas de la ciudad en pixel art
-src/styles/night.css    estilos del portfolio nocturno
+src/main.js             carteles, rutas y diálogo
+src/habitacion/         escena 3D, ciudad, lluvia, fichas y estilos
+src/portfolio/          contenido (content.js) y pantallas del diseño de islas, sin uso
+scripts/                recorte de los datos de la ciudad
 .github/workflows/      workflow manual de deploy a GitHub Pages
 docs/                   contrato de implementación y revisión de contenido
 designs/                referencias visuales e historial de diseño

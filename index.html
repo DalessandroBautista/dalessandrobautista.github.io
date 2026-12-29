@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101b31" />
+    <meta name="theme-color" content="#0b0a1c" />
     <meta
       name="description"
       content="Portfolio de Bautista D'Alessandro. Proyectos digitales desde La Plata."
@@ -23,8 +23,57 @@
     <title>Bautista D'Alessandro · Portfolio</title>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+  <body class="cargando">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <header id="yo">
+      <h1>Bautista<br />D’Alessandro</h1>
+      <p class="rol">Desarrollador Java Fullstack</p>
+      <p class="leyenda">
+        <span>Cada objeto es un proyecto.</span>
+        <span>Tocalo y te cuenta qué es.</span>
+        <span class="angosto">Deslizá para ver el resto.</span>
+      </p>
+    </header>
+    <main id="puntos"></main>
+    <section id="caja" role="dialog" aria-labelledby="tit"></section>
+    <div id="llaves">
+      <button id="luz" type="button">Apagar la lámpara</button>
+      <button id="audio" type="button">Escuchar la lluvia</button>
+    </div>
+    <div id="cred">
+      Ciudad ©
+      <a
+        href="https://www.openstreetmap.org/copyright"
+        target="_blank"
+        rel="noreferrer"
+        >colaboradores de OpenStreetMap</a
+      >
+      y Microsoft
+    </div>
+    <div id="carga" role="status">Entrando a la habitación…</div>
+    <noscript>
+      <style>
+        #carga,
+        #llaves,
+        #caja,
+        .leyenda {
+          display: none;
+        }
+        .sin-js {
+          position: relative;
+          padding: 320px 24px 24px;
+        }
+      </style>
+      <div class="sin-js">
+        <p>
+          Este portfolio necesita JavaScript. También podés bajar el
+          <a href="%BASE_URL%cv.pdf">CV en español</a> o
+          <a href="%BASE_URL%cv-en.pdf">en inglés</a>, o verme en
+          <a href="https://github.com/DalessandroBautista">GitHub</a> y
+          <a href="https://linkedin.com/in/bautistadalessandro">LinkedIn</a>.
+        </p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
