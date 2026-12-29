@@ -58,7 +58,8 @@ button:hover {
   outline: 3px solid #ffd281;
   outline-offset: 4px;
 }
-main:focus {
+main:focus,
+article:focus {
   outline: none;
 }
 .scene,
@@ -755,5 +756,182 @@ time {
   .cv .job {
     font-size: 17px;
     padding: 10px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.actions .cta {
+  white-space: nowrap;
+}
+.cta.gold,
+.cta.gold:hover,
+.cta.gold:focus-visible {
+  color: #1c1046;
+  background: #fff0c9;
+  text-shadow: none;
+}
+.cta.gold:before {
+  background: linear-gradient(115deg, #ffb743, #ffd57f 55%, #ffb03a);
+  box-shadow: inset 0 -5px #c97a1c;
+}
+.cta.gold:hover,
+.cta.gold:focus-visible {
+  filter: brightness(1.12);
+}
+.cta.gold svg {
+  width: 1.4em;
+  shape-rendering: crispEdges;
+}
+@media (max-width: 420px) {
+  .actions {
+    gap: 10px;
+  }
+  .actions .cta {
+    flex: 1 1 auto;
+    gap: 8px;
+    padding: 14px 10px;
+    font-size: 16px;
+  }
+}
+
+/* Señal en el cielo: .sky-art replica el encuadre del fondo de .scene
+   para que la señal quede fija entre la ventana y la Catedral. */
+.sky {
+  --art-w: max(100cqw, 228.14cqh);
+  --art-x: 0.6;
+  --art-y: 0.5;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.sky-art {
+  position: absolute;
+  width: var(--art-w);
+  aspect-ratio: 762 / 334;
+  left: calc((100cqw - var(--art-w)) * var(--art-x));
+  top: calc((100cqh - var(--art-w) / 2.2814) * var(--art-y));
+}
+.sky svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+  transition: opacity 0.25s;
+  animation: beacon 6s steps(1) infinite;
+}
+.beam-disc {
+  fill: #ffc25c;
+  fill-opacity: 0.85;
+}
+.beam-mark {
+  fill: #1c1046;
+  fill-opacity: 1;
+}
+.beacon {
+  position: absolute;
+  z-index: 1;
+  left: 70.6%;
+  top: 17.4%;
+  width: 7.9%;
+  height: 13.2%;
+  border-radius: 50%;
+  justify-content: center;
+  pointer-events: auto;
+}
+.beacon span {
+  position: absolute;
+  top: calc(100% + 6px);
+  padding: 5px 10px;
+  border: 1px solid #ffe2a899;
+  border-radius: 4px;
+  background: #0a0820e6;
+  color: #ffe9c2;
+  font: 600 14px monospace;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.beacon:hover span,
+.beacon:focus-visible span {
+  opacity: 1;
+}
+.beacon:hover + svg,
+.beacon:focus-visible + svg {
+  opacity: 1;
+  animation: none;
+}
+@keyframes beacon {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  46% {
+    opacity: 0.35;
+  }
+  48% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  52% {
+    opacity: 0.6;
+  }
+}
+@media (hover: none) {
+  .beacon span {
+    opacity: 1;
+    font-size: 12px;
+    padding: 3px 7px;
+  }
+}
+@media (max-aspect-ratio: 7/5) {
+  .sky {
+    --art-x: 0.64;
+  }
+}
+@media (max-width: 780px), (max-aspect-ratio: 4/5) {
+  .sky {
+    --art-w: 146cqh;
+    --art-x: 0.74;
+    --art-y: 0;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .sky {
+    --art-w: max(100cqw, 228.14cqh);
+  }
+  .sky-art {
+    margin-top: 32px;
+  }
+}
+@media print {
+  .sky {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .actions {
+    gap: 8px;
+  }
+  .actions .cta {
+    gap: 6px;
+    padding: 14px 6px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .inicio .intro p {
+    margin: 8px 0 12px;
+  }
+  .inicio .intro {
+    padding-bottom: 8px;
   }
 }

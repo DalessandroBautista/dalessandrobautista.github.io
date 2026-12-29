@@ -55,8 +55,14 @@ const art = (id) => 'url("' + base + "noche/" + id + '.webp")';
 const link = (p) => "#proyecto/" + p.id;
 const number = (n) => String(n + 1).padStart(2, "0");
 
-function readRoute() {
-  let id = location.hash.slice(1);
+const ABOUT = "#sobre-mi";
+// Mismo trazo que public/favicon.svg.
+const INVADER =
+  "M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM3 2h7v1h2v2h1v3h-1V6h-1v2H2V6H1v2H0V5h1V3h2zm0 2v2h2V4zm5 0v2h2V4zM3 8h1v1H3zm6 0h1v1H9zM1 9h2v1H1zm9 0h2v1h-2z";
+
+function readRoute(hash) {
+  if (hash === ABOUT) return "cv";
+  let id = hash.slice(1);
   try {
     id = decodeURIComponent(id);
   } catch {
@@ -87,9 +93,41 @@ function Clock() {
   );
 }
 
+// Las coordenadas del SVG son píxeles de noche/inicio.webp (762 × 334).
+function Beacon() {
+  return (
+    <div className="sky">
+      <div className="sky-art">
+        <a className="beacon" href={ABOUT} aria-label="Sobre mí">
+          <span>Sobre mí</span>
+        </a>
+        <svg viewBox="0 0 762 334" aria-hidden="true">
+          <defs>
+            <linearGradient id="haz" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#ffc25c" stopOpacity=".75" />
+              <stop offset="1" stopColor="#ffc25c" stopOpacity=".2" />
+            </linearGradient>
+          </defs>
+          <path fill="url(#haz)" d="M553 158 541 84h54l-38 74z" />
+          <g className="beam-disc" shapeRendering="crispEdges">
+            <path d="M558 60h20v2h8v4h6v6h4v16h-4v6h-6v4h-8v2h-20v-2h-8v-4h-6v-6h-4V72h4v-6h6v-4h8z" />
+            <path
+              className="beam-mark"
+              fillRule="evenodd"
+              transform="translate(554.5 72) scale(2)"
+              d={INVADER}
+            />
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function Home() {
   return (
     <section className="hero">
+      <Beacon />
       <div className="intro">
         <h1>
           Bautista
@@ -97,10 +135,21 @@ function Home() {
           D’Alessandro
         </h1>
         <p>{profile.role}</p>
-        <a className="cta" href="#proyectos">
-          <Play fill="currentColor" size={19} />
-          Ver proyectos
-        </a>
+        <div className="actions">
+          <a className="cta" href="#proyectos">
+            <Play fill="currentColor" size={19} />
+            Ver proyectos
+          </a>
+          <a className="cta gold" href={ABOUT}>
+            <svg viewBox="0 0 13 10" fill="currentColor" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d={INVADER}
+              />
+            </svg>
+            Sobre mí
+          </a>
+        </div>
       </div>
       <a className="monitor" href="#radar">
         <ScanLine size={18} /> Activar radar
@@ -319,7 +368,7 @@ function Experience() {
           </button>
         </div>
       </section>
-      <article id="perfil">
+      <article id="perfil" tabIndex={-1}>
         <div className="print-name">
           {profile.name} · {profile.role} · {profile.email}
         </div>
@@ -404,14 +453,15 @@ function Contact() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState(readRoute);
+  const [hash, setHash] = useState(location.hash);
+  const route = readRoute(hash);
   const [paused, toggle] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const project = catalog.find((p) => p.id === route);
   useEffect(() => {
     function update() {
-      setRoute(readRoute());
+      setHash(location.hash);
     }
     function escape(e) {
       if (e.key === "Escape") location.hash = project ? "proyectos" : "inicio";
@@ -419,17 +469,23 @@ export default function App() {
     window.addEventListener("hashchange", update);
     window.addEventListener("keydown", escape);
     document.title = (project?.title || titles[route]) + " · " + profile.name;
-    window.scrollTo(0, 0);
-    document.querySelector("main").focus({ preventScroll: true });
+    if (hash === ABOUT) {
+      const about = document.getElementById("perfil");
+      about.scrollIntoView();
+      about.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+      document.querySelector("main").focus({ preventScroll: true });
+    }
     return () => {
       window.removeEventListener("hashchange", update);
       window.removeEventListener("keydown", escape);
     };
-  }, [route, project]);
+  }, [hash, route, project]);
   return (
     <div className={"site " + route + (paused ? " paused" : "")}>
       <div
-        key={route}
+        key={"scene-" + route}
         className="scene"
         style={{
           backgroundImage: art(route === "radar" ? "proyectos" : route),
