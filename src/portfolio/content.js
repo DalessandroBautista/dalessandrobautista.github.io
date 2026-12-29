@@ -3,7 +3,7 @@
 // - cv/cv-data.mjs (fuente del CV en PDF: public/cv.pdf y public/cv-en.pdf, generados con `npm run cv`)
 // - Repositorio de sólo lectura Copa del Pueblo (/home/bautista/Documentos/Personal/duelo-del-pueblo)
 // - Repositorio de sólo lectura Qué Hay (/home/bautista/Documentos/Personal/ideas/agendaeventoslp-web)
-// - Sitios web públicos: https://copadelpueblo.com.ar y https://quehaylp.com
+// - Sitios web públicos: https://copadelpueblo.com.ar y https://quehay.site
 // No inventar métricas, logros ni empleos que no estén respaldados por esas fuentes.
 // El CV se resuelve en la app con import.meta.env.BASE_URL; acá va sólo el nombre del archivo.
 
@@ -108,14 +108,16 @@ export const projects = [
     id: 'que-hay',
     title: 'Qué Hay',
     kind: 'agenda',
-    shortDescription: 'Agenda de eventos, recitales y fiestas en La Plata.',
+    shortDescription: 'Agenda de eventos, recitales y fiestas en La Plata, CABA y Miami.',
     description:
-      'Sitio que reúne la agenda cultural de La Plata: eventos, recitales y fiestas en un solo lugar para consultar qué hay para hacer en la ciudad.',
-    tagline: 'Agenda colaborativa de eventos, recitales y salidas en La Plata',
+      'Sitio que reúne en un solo lugar la agenda de La Plata, CABA y Miami: eventos, recitales y fiestas para saber qué hay para hacer en cada ciudad.',
+    tagline: 'La agenda de La Plata, CABA y Miami en un solo lugar',
     about:
-      'Plataforma web colaborativa para descubrir y compartir la agenda de eventos, recitales y salidas en La Plata. Permite explorar qué hacer por fecha, lugar y presupuesto mediante un mapa interactivo y filtros avanzados, además de publicar eventos y guardar recordatorios.',
+      'Plataforma web colaborativa para descubrir y compartir eventos, recitales y salidas. Nació en La Plata y hoy reúne tres ciudades en el mismo sitio: La Plata, CABA y Miami. Permite explorar qué hacer por fecha, lugar y presupuesto mediante un mapa interactivo y filtros avanzados, además de publicar eventos y guardar recordatorios.',
     role: 'Creador y desarrollador fullstack: concepción, arquitectura, desarrollo de backend y frontend, modelo de datos y despliegue continuo.',
     features: [
+      'Una agenda propia para cada ciudad: La Plata, CABA y Miami',
+      'Versión de Miami en inglés y español',
       'Mapa interactivo con geolocalización de eventos culturales y salidas',
       'Filtros avanzados por fecha, lugar y presupuesto',
       'Detalle completo por evento con flyer, ubicación y accesos',
@@ -136,9 +138,9 @@ export const projects = [
     status: 'En producción',
     image: 'projects/que-hay.webp',
     imageAlt:
-      'Captura de pantalla de Qué Hay mostrando la agenda de eventos y mapa de La Plata',
-    tags: ['Agenda cultural', 'La Plata', 'Eventos'],
-    liveUrl: 'https://quehaylp.com',
+      'Tres capturas de Qué Hay en el celular, con las agendas de La Plata, CABA y Miami',
+    tags: ['Agenda cultural', 'La Plata', 'CABA', 'Miami', 'Eventos'],
+    liveUrl: 'https://quehay.site',
     repoUrl: null,
   },
   {

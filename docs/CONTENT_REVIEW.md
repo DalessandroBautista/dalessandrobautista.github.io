@@ -19,7 +19,7 @@ publicar.
 | Tecnologías agrupadas (`skillGroups`) | `public/CV_Bautista_DAlessandro.pdf` (Backend, Frontend, Base de datos, DevOps y herramientas, Otros) |
 | CV descargable (PDF) | `public/CV_Bautista_DAlessandro.pdf`, resuelto con `import.meta.env.BASE_URL` en la app |
 | Contacto (Email, LinkedIn, GitHub, CV) | Verificado contra `public/CV_Bautista_DAlessandro.pdf` y perfiles web oficiales |
-| Qué Hay: datos de producto y funcionalidades | `/home/bautista/Documentos/Personal/ideas/agendaeventoslp-web` (`README.md`, `PRODUCT.md`) y sitio público `https://quehaylp.com` |
+| Qué Hay: datos de producto y funcionalidades | `/home/bautista/Documentos/Personal/ideas/agendaeventoslp-web` (`README.md`, `PRODUCT.md`) y sitio público `https://quehay.site` |
 | Qué Hay: stack técnico | `/home/bautista/Documentos/Personal/ideas/agendaeventoslp-web/package.json` (React, TypeScript, Vite, Fastify, Neon Postgres, Drizzle ORM, Leaflet) |
 | Qué Hay: captura real | `public/projects/que-hay.webp` |
 | Copa del Pueblo: datos de producto y funcionalidades | `/home/bautista/Documentos/Personal/duelo-del-pueblo` (`README.md`, `ARCHITECTURE.md`) y sitio público `https://copadelpueblo.com.ar` |
