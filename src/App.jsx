@@ -1,586 +1,494 @@
-import { useCallback, useEffect, useState } from 'react';
-import { profile, projects } from './portfolio/content.js';
-import IslandScene from './portfolio/IslandScene.jsx';
-import ProjectPage from './portfolio/ProjectPage.jsx';
-import CvPage from './portfolio/CvPage.jsx';
-import ContactPage from './portfolio/ContactPage.jsx';
-import './styles/global.css';
+/* eslint-disable react/prop-types */
+import { useEffect, useState } from "react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  BriefcaseBusiness,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Copy,
+  Gamepad2,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Mic,
+  Moon,
+  Pause,
+  Play,
+  Radar,
+  Sandwich,
+  ScanLine,
+  Volleyball,
+  Zap,
+} from "lucide-react";
+import { projects, profile } from "./portfolio/content";
+import "./styles/night.css";
 
-const parseHash = (hashString) => {
-  const raw = (hashString || '').replace(/^#/, '');
-  let decoded = raw;
+const base = import.meta.env.BASE_URL;
+const catalog = projects.filter((p) => !["home", "contact"].includes(p.kind));
+const icons = {
+  "que-hay": CalendarDays,
+  "copa-del-pueblo": Volleyball,
+  ludivo: Gamepad2,
+  burgermaps: Sandwich,
+  orbwisp: Mic,
+  diagonal: Zap,
+};
+const titles = {
+  inicio: "Inicio",
+  proyectos: "Proyectos",
+  radar: "Radar",
+  cv: "Experiencia",
+  contacto: "Contacto",
+};
+const labels = {
+  "que-hay": "Ver agenda",
+  "copa-del-pueblo": "Jugar",
+  burgermaps: "Explorar mapa",
+};
+const art = (id) => 'url("' + base + "noche/" + id + '.webp")';
+const link = (p) => "#proyecto/" + p.id;
+const number = (n) => String(n + 1).padStart(2, "0");
+
+function readRoute() {
+  let id = location.hash.slice(1);
   try {
-    decoded = decodeURIComponent(raw);
+    id = decodeURIComponent(id);
   } catch {
-    decoded = raw;
+    return "inicio";
   }
+  id = id.replace(/^(isla[-/]|mar\/|proyecto\/)/, "");
+  return Object.hasOwn(titles, id) || catalog.some((p) => p.id === id)
+    ? id
+    : "inicio";
+}
 
-  if (!decoded || decoded === 'inicio') {
-    return {
-      view: 'sea',
-      selectedIndex: 0,
-      canonical: '#inicio',
-      isValid: true,
-    };
-  }
-
-  if (decoded === 'cv') {
-    return {
-      view: 'cv',
-      selectedIndex: 0,
-      canonical: '#cv',
-      isValid: true,
-    };
-  }
-
-  if (decoded === 'contacto') {
-    const contactIndex = projects.findIndex((p) => p.id === 'contacto');
-    return {
-      view: 'contact',
-      selectedIndex: contactIndex >= 0 ? contactIndex : 3,
-      canonical: '#contacto',
-      isValid: true,
-    };
-  }
-
-  if (
-    decoded === 'isla/contacto' ||
-    decoded === 'mar/contacto' ||
-    decoded === 'isla-contacto'
-  ) {
-    const contactIndex = projects.findIndex((p) => p.id === 'contacto');
-    return {
-      view: 'sea',
-      selectedIndex: contactIndex >= 0 ? contactIndex : 3,
-      canonical: '#isla/contacto',
-      isValid: true,
-    };
-  }
-
-  if (decoded.startsWith('isla/') || decoded.startsWith('mar/')) {
-    const islandId = decoded.replace(/^(isla|mar)\//, '');
-    const index = projects.findIndex((p) => p.id === islandId);
-    if (index >= 0) {
-      return {
-        view: 'sea',
-        selectedIndex: index,
-        canonical:
-          islandId === 'contacto' ? '#isla/contacto' : `#${projects[index].id}`,
-        isValid: true,
-      };
-    }
-  }
-
-  if (decoded.startsWith('proyecto/')) {
-    const projectId = decoded.slice('proyecto/'.length);
-    const index = projects.findIndex(
-      (p) =>
-        p.id === projectId &&
-        p.id !== 'inicio' &&
-        p.id !== 'contacto' &&
-        p.kind !== 'home' &&
-        p.kind !== 'contact'
-    );
-    if (index >= 0) {
-      return {
-        view: 'project',
-        selectedIndex: index,
-        projectId,
-        canonical: `#proyecto/${projectId}`,
-        isValid: true,
-      };
-    }
-    return {
-      view: 'sea',
-      selectedIndex: 0,
-      canonical: '#inicio',
-      isValid: false,
-    };
-  }
-
-  const seaIndex = projects.findIndex((p) => p.id === decoded);
-  if (seaIndex >= 0) {
-    return {
-      view: 'sea',
-      selectedIndex: seaIndex,
-      canonical:
-        projects[seaIndex].id === 'contacto'
-          ? '#isla/contacto'
-          : `#${projects[seaIndex].id}`,
-      isValid: true,
-    };
-  }
-
-  return {
-    view: 'sea',
-    selectedIndex: 0,
-    canonical: '#inicio',
-    isValid: false,
-  };
-};
-
-const isTypingTarget = (target) => {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 10000);
+    return () => clearInterval(timer);
+  }, []);
   return (
-    tag === 'INPUT' ||
-    tag === 'TEXTAREA' ||
-    tag === 'SELECT' ||
-    target.isContentEditable
+    <time>
+      <Moon size={15} />
+      {now.toLocaleTimeString("es-AR", {
+        timeZone: "America/Argentina/Buenos_Aires",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      })}
+    </time>
   );
-};
+}
+
+function Home() {
+  return (
+    <section className="hero">
+      <div className="intro">
+        <h1>
+          Bautista
+          <br />
+          D’Alessandro
+        </h1>
+        <p>{profile.role}</p>
+        <a className="cta" href="#proyectos">
+          <Play fill="currentColor" size={19} />
+          Ver proyectos
+        </a>
+      </div>
+      <a className="monitor" href="#radar">
+        <ScanLine size={18} /> Activar radar
+      </a>
+    </section>
+  );
+}
+
+function Gallery() {
+  return (
+    <section className="gallery">
+      <h1>Proyectos</h1>
+      <div className="tiles">
+        {catalog.map((p, i) => {
+          const Icon = icons[p.id];
+          return (
+            <a key={p.id} href={link(p)} style={{ "--tile": art(p.id) }}>
+              <small>
+                <Icon /> {number(i)}
+              </small>
+              <strong>{p.title}</strong>
+              <ArrowUpRight />
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+const positions = [
+  [29, 34],
+  [67, 24],
+  [49, 48],
+  [21, 63],
+  [78, 58],
+  [54, 79],
+];
+function Console() {
+  const [index, select] = useState(0);
+  useEffect(() => {
+    function tune(event) {
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        select((i) => (i + catalog.length + direction) % catalog.length);
+      }
+    }
+    window.addEventListener("keydown", tune);
+    return () => window.removeEventListener("keydown", tune);
+  }, []);
+  const p = catalog[index];
+  const Icon = icons[p.id];
+  return (
+    <section className="console">
+      <div
+        className="scope"
+        style={{ "--preview": art(p.id) }}
+        role="group"
+        aria-label="Mapa interactivo de proyectos"
+      >
+        <div className="streets" />
+        <div className="beam" />
+        {catalog.map((item, i) => {
+          const [left, top] = positions[i];
+          const Pin = icons[item.id];
+          return (
+            <button
+              key={item.id}
+              style={{ left: left + "%", top: top + "%" }}
+              onClick={() => select(i)}
+              aria-label={item.title}
+              title={item.title}
+              aria-pressed={i === index}
+            >
+              <Pin />
+            </button>
+          );
+        })}
+      </div>
+      <div className="signal">
+        <small>
+          <Radar /> Radar de proyectos
+        </small>
+        <div className="feed" style={{ backgroundImage: art(p.id) }} />
+        <div className="tune">
+          <button
+            aria-label="Señal anterior"
+            onClick={() =>
+              select((index + catalog.length - 1) % catalog.length)
+            }
+          >
+            <ChevronLeft />
+          </button>
+          <small>
+            SEÑAL {number(index)} / {catalog.length}
+          </small>
+          <button
+            aria-label="Señal siguiente"
+            onClick={() => select((index + 1) % catalog.length)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+        <div aria-live="polite">
+          <h1>{p.title}</h1>
+          <p>{p.shortDescription}</p>
+        </div>
+        <a href={link(p)} className="cta">
+          <Icon /> Abrir proyecto
+        </a>
+      </div>
+    </section>
+  );
+}
+
+function Project({ project: p }) {
+  const i = catalog.indexOf(p);
+  const next = catalog[(i + 1) % catalog.length];
+  const Icon = icons[p.id];
+  return (
+    <>
+      <section className="hero">
+        <div className="intro">
+          <a className="back" href="#proyectos">
+            <ArrowLeft size={17} />
+            Proyectos
+          </a>
+          <h1>
+            <Icon />
+            {p.title}
+          </h1>
+          <p>{p.shortDescription}</p>
+          {p.liveUrl && (
+            <a
+              className="cta"
+              href={p.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {labels[p.id] || "Visitar sitio"} <ArrowUpRight />
+            </a>
+          )}
+          <button
+            className="more"
+            onClick={() => document.getElementById("detalle").scrollIntoView()}
+          >
+            Ficha técnica <ArrowDown size={17} />
+          </button>
+        </div>
+      </section>
+      <article id="detalle">
+        <small>{p.status}</small>
+        <h2>{p.tagline}</h2>
+        <p>{p.about}</p>
+        <h3>Mi trabajo</h3>
+        <p>{p.role}</p>
+        <ul>
+          {p.features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+        <div className="chips">
+          {p.stack.map((s) => (
+            <span key={s}>{s}</span>
+          ))}
+        </div>
+        {p.image && (
+          <img
+            loading="lazy"
+            src={base + p.image}
+            alt={p.imageAlt || p.title}
+          />
+        )}
+        <a className="cta" href={link(next)}>
+          {next.title}
+          <ArrowRight />
+        </a>
+      </article>
+    </>
+  );
+}
+
+function Experience() {
+  const job = profile.experience[0];
+  return (
+    <>
+      <section className="hero">
+        <div className="intro">
+          <h1>
+            <BriefcaseBusiness />
+            Experiencia
+          </h1>
+          <p>Desarrollo de software en el sector público.</p>
+          <div className="job">
+            SENASA <span>{job.role}</span>
+          </div>
+          <div className="chips">
+            {["Java", "Spring Boot", "React"].map((x) => (
+              <span key={x}>{x}</span>
+            ))}
+          </div>
+          <a className="cta" href={base + profile.cvUrl} download>
+            <Download />
+            Descargar CV
+          </a>
+          <a className="more" href={base + profile.cvUrlEn} download>
+            CV en inglés <Download size={17} />
+          </a>
+          <button
+            className="more"
+            onClick={() => document.getElementById("perfil").scrollIntoView()}
+          >
+            Ver recorrido <ArrowDown size={17} />
+          </button>
+        </div>
+      </section>
+      <article id="perfil">
+        <div className="print-name">
+          {profile.name} · {profile.role} · {profile.email}
+        </div>
+        <h2>Sobre mí</h2>
+        <p>{profile.bio}</p>
+        <h3>{job.organization}</h3>
+        <small>{job.period}</small>
+        <ul>
+          {job.highlights.map((h) => (
+            <li key={h}>{h}</li>
+          ))}
+        </ul>
+        <h3>Formación</h3>
+        {profile.education.map((e) => (
+          <p key={e.title}>
+            {e.title} · {e.organization} · {e.period}
+          </p>
+        ))}
+        {profile.languages.map((l) => (
+          <p key={l.language}>
+            {l.language} · {l.level}
+          </p>
+        ))}
+        {profile.skillGroups.map((g) => (
+          <div key={g.category}>
+            <h3>{g.category}</h3>
+            <div className="chips">
+              {g.skills.map((s) => (
+                <span key={s}>{s}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+        <a className="cta" href="#proyectos">
+          Proyectos personales <ArrowRight />
+        </a>
+        <button className="more" onClick={() => window.print()}>
+          Imprimir CV
+        </button>
+      </article>
+    </>
+  );
+}
+
+function Contact() {
+  const [notice, setNotice] = useState("");
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setNotice("Correo copiado");
+    } catch {
+      setNotice(profile.email);
+    }
+  }
+  return (
+    <section className="hero">
+      <div className="intro">
+        <h1>
+          <Mail />
+          Contacto
+        </h1>
+        <p>Hablemos de proyectos, ideas o colaboraciones.</p>
+        {[
+          ["Email", Mail, "mailto:" + profile.email],
+          ["GitHub", Github, profile.github],
+          ["LinkedIn", Linkedin, profile.linkedin],
+        ].map(([name, Icon, url]) => (
+          <a className="channel" key={name} href={url}>
+            <Icon />
+            {name}
+            <ArrowUpRight />
+          </a>
+        ))}
+        <button className="more" onClick={copyEmail}>
+          <Copy size={16} />
+          Copiar correo
+        </button>
+        <span role="status">{notice}</span>
+      </div>
+    </section>
+  );
+}
 
 export default function App() {
-  const [route, setRoute] = useState(() => {
-    if (typeof window === 'undefined') {
-      return {
-        view: 'sea',
-        selectedIndex: 0,
-        canonical: '#inicio',
-        isValid: true,
-      };
-    }
-    return parseHash(window.location.hash);
-  });
-
-  const [style, setStyle] = useState('2d');
-  const [paused, setPaused] = useState(false);
-  const [traveling, setTraveling] = useState(false);
-  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mql = window.matchMedia('(pointer: coarse)');
-    const updatePointer = () => setIsCoarsePointer(mql.matches);
-    updatePointer();
-
-    if (mql.addEventListener) {
-      mql.addEventListener('change', updatePointer);
-      return () => mql.removeEventListener('change', updatePointer);
-    } else if (mql.addListener) {
-      mql.addListener(updatePointer);
-      return () => mql.removeListener(updatePointer);
-    }
-  }, []);
-
-  const selected = route.selectedIndex;
-  const current = projects[selected] || projects[0];
-
-  useEffect(() => {
-    const syncRoute = () => {
-      const parsed = parseHash(window.location.hash);
-      if (!parsed.isValid) {
-        window.history.replaceState(null, '', '#inicio');
-      }
-      setRoute(parsed);
-    };
-
-    if (window.location.hash !== route.canonical) {
-      if (route.isValid) {
-        window.history.replaceState(null, '', route.canonical);
-      } else {
-        window.history.replaceState(null, '', '#inicio');
-      }
-    }
-
-    window.addEventListener('popstate', syncRoute);
-    window.addEventListener('hashchange', syncRoute);
-    return () => {
-      window.removeEventListener('popstate', syncRoute);
-      window.removeEventListener('hashchange', syncRoute);
-    };
-  }, [route.canonical, route.isValid]);
-
-  useEffect(() => {
-    if (route.view === 'sea') {
-      document.title =
-        current.id === 'inicio'
-          ? "Bautista D'Alessandro · Portfolio"
-          : `${current.title} · Bautista D'Alessandro`;
-    }
-  }, [route.view, current]);
-
-  const navigate = useCallback((index) => {
-    if (!Number.isInteger(index) || index < 0 || index >= projects.length) return;
-    const target = projects[index];
-    const hash = target.id === 'contacto' ? '#isla/contacto' : `#${target.id}`;
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, '', hash);
-    }
-    setRoute(parseHash(hash));
-  }, []);
-
-  const openIslandPage = useCallback((index) => {
-    const target = projects[index];
-    if (!target) return;
-    let hash;
-    if (target.id === 'inicio') {
-      hash = '#cv';
-    } else if (target.id === 'contacto') {
-      hash = '#contacto';
-    } else {
-      hash = `#proyecto/${target.id}`;
-    }
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, '', hash);
-    }
-    setRoute(parseHash(hash));
-  }, []);
-
-  const navigateSea = useCallback((indexOrId) => {
-    let index = 0;
-    if (typeof indexOrId === 'number') {
-      index = indexOrId;
-    } else if (typeof indexOrId === 'string') {
-      const found = projects.findIndex((p) => p.id === indexOrId);
-      index = found >= 0 ? found : 0;
-    }
-    const target = projects[index];
-    const hash =
-      target?.id === 'contacto'
-        ? '#isla/contacto'
-        : `#${target?.id || 'inicio'}`;
-    if (window.location.hash !== hash) {
-      window.history.pushState(null, '', hash);
-    }
-    setRoute(parseHash(hash));
-  }, []);
-
-  const handleIslandClick = useCallback(
-    (index) => {
-      if (traveling) return;
-      if (index !== selected) {
-        navigate(index);
-      } else {
-        openIslandPage(index);
-      }
-    },
-    [traveling, selected, navigate, openIslandPage]
+  const [route, setRoute] = useState(readRoute);
+  const [paused, toggle] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
-
+  const project = catalog.find((p) => p.id === route);
   useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.defaultPrevented) return;
-      if (
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        isTypingTarget(event.target)
-      ) {
-        return;
-      }
-      if (route.view === 'sea') {
-        if (event.key === 'ArrowRight') {
-          event.preventDefault();
-          navigate(selected + 1);
-        } else if (event.key === 'ArrowLeft') {
-          event.preventDefault();
-          navigate(selected - 1);
-        } else if (event.key === 'Enter') {
-          if (event.target.tagName !== 'BUTTON' && event.target.tagName !== 'A') {
-            event.preventDefault();
-            openIslandPage(selected);
-          }
-        }
-      }
+    function update() {
+      setRoute(readRoute());
+    }
+    function escape(e) {
+      if (e.key === "Escape") location.hash = project ? "proyectos" : "inicio";
+    }
+    window.addEventListener("hashchange", update);
+    window.addEventListener("keydown", escape);
+    document.title = (project?.title || titles[route]) + " · " + profile.name;
+    window.scrollTo(0, 0);
+    document.querySelector("main").focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("keydown", escape);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigate, openIslandPage, route.view, selected]);
-
-  const handleTravel = useCallback(() => setTraveling(true), []);
-  const handleArrive = useCallback(() => setTraveling(false), []);
-
-  const focusAbout = () => {
-    const section = document.getElementById('about');
-    if (!section) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    section.scrollIntoView({
-      behavior: reduced ? 'auto' : 'smooth',
-      block: 'start',
-    });
-    section.querySelector('h2')?.focus({ preventScroll: true });
-  };
-
+  }, [route, project]);
   return (
-    <main className="portfolio">
-      {route.view === 'sea' && (
-        <>
-          <header className="topbar">
-            <div>
-              <p className="eyebrow">
-                Bitácora de proyectos · {profile.location}
-              </p>
-              <h1>{profile.name}</h1>
-              <p className="role">{profile.role}</p>
-            </div>
-            <nav aria-label="Contacto" className="social">
-              {profile.github && (
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub
-                </a>
-              )}
-              {profile.linkedin && (
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  LinkedIn
-                </a>
-              )}
-              {profile.email && <a href={`mailto:${profile.email}`}>Email</a>}
-              {profile.cvUrl && (
-                <a
-                  href={`${import.meta.env.BASE_URL}${profile.cvUrl}`}
-                  download="Bautista_DAlessandro_CV.pdf"
-                >
-                  CV ↓
-                </a>
-              )}
-            </nav>
-          </header>
-
-          <section className="layout" aria-label="Portfolio insular">
-            <aside className="sidebar">
-              <h2>Destinos</h2>
-              <nav aria-label="Proyectos">
-                {projects.map((project, index) => (
-                  <button
-                    key={project.id}
-                    type="button"
-                    className="destination"
-                    aria-current={index === selected ? 'location' : undefined}
-                    onClick={() => navigate(index)}
-                  >
-                    {project.title}
-                  </button>
-                ))}
-              </nav>
-              <button type="button" className="about" onClick={focusAbout}>
-                Sobre mí ↓
-              </button>
-            </aside>
-
-            <div className="main-column">
-              <IslandScene
-                projects={projects}
-                selectedIndex={selected}
-                onArrive={handleArrive}
-                onTravel={handleTravel}
-                onIslandClick={handleIslandClick}
-                style={style}
-                paused={paused}
-              />
-
-              <p className="island-hint" role="note">
-                {isCoarsePointer
-                  ? 'Tocá una isla para entrar'
-                  : 'Hacé clic en una isla para entrar · ← → para navegar'}
-              </p>
-
-              <div className="controls">
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => navigate(selected - 1)}
-                    disabled={selected === 0}
-                  >
-                    ← Anterior
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(selected + 1)}
-                    disabled={selected === projects.length - 1}
-                  >
-                    Siguiente →
-                  </button>
-                </div>
-                <span role="status" aria-live="polite">
-                  {traveling
-                    ? `Navegando hacia ${current.title}`
-                    : `${selected + 1} / ${projects.length} · ${current.title}`}
-                </span>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={paused}
-                    onChange={(event) => setPaused(event.target.checked)}
-                  />{' '}
-                  Pausar ambiente
-                </label>
-                <div>
-                  {[
-                    ['2d', 'Ilustración 2D'],
-                    ['pixel', 'Pixel'],
-                  ].map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={style === value}
-                      onClick={() => setStyle(value)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <article
-                className="project"
-                aria-labelledby="current-project-title"
-              >
-                <div className="project-main-info">
-                  <p className="eyebrow">
-                    Parada {String(selected + 1).padStart(2, '0')} de{' '}
-                    {projects.length}
-                  </p>
-                  <h2 id="current-project-title">{current.title}</h2>
-                  <p>{current.shortDescription}</p>
-                  <p>{current.description}</p>
-                  <ul aria-label="Etiquetas del proyecto">
-                    {current.tags?.map((tag) => (
-                      <li key={tag}>{tag}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="project-actions-column">
-                  <button
-                    type="button"
-                    className="btn-enter-island"
-                    onClick={() => openIslandPage(selected)}
-                  >
-                    {current.id === 'inicio' || current.kind === 'home'
-                      ? 'Ver CV completo ↵'
-                      : current.id === 'contacto' || current.kind === 'contact'
-                      ? 'Ver contacto ↵'
-                      : 'Entrar a la isla ↵'}
-                  </button>
-                  <div className="links">
-                    {current.liveUrl && (
-                      <a
-                        href={current.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Visitar sitio ↗
-                      </a>
-                    )}
-                    {profile.github && (
-                      <a
-                        href={profile.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Más en GitHub ↗
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <section
-            className="about-section about-summary"
-            id="about"
-            aria-labelledby="about-title"
-          >
-            <p className="eyebrow">Un poco sobre mí</p>
-            <h2 id="about-title" tabIndex={-1}>
-              {profile.role}
-            </h2>
-            <p>{profile.bio}</p>
-
-            <div className="about-summary-cta">
-              <a
-                href="#cv"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openIslandPage(0);
-                }}
-                className="btn-view-full-cv"
-              >
-                Ver CV completo →
-              </a>
-            </div>
-
-            <div className="contact-links" aria-label="Contacto y enlaces">
-              {profile.email && (
-                <a href={`mailto:${profile.email}`}>{profile.email}</a>
-              )}
-              {profile.linkedin && (
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  LinkedIn ↗
-                </a>
-              )}
-              {profile.github && (
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  GitHub ↗
-                </a>
-              )}
-              {profile.cvUrl && (
-                <a
-                  href={`${import.meta.env.BASE_URL}${profile.cvUrl}`}
-                  download="Bautista_DAlessandro_CV.pdf"
-                >
-                  CV en PDF ↓
-                </a>
-              )}
-              {profile.cvUrlEn && (
-                <a
-                  href={`${import.meta.env.BASE_URL}${profile.cvUrlEn}`}
-                  download="Bautista_DAlessandro_Resume_EN.pdf"
-                  hrefLang="en"
-                >
-                  Resume (EN) ↓
-                </a>
-              )}
-            </div>
-          </section>
-        </>
-      )}
-
-      {route.view === 'project' && (
-        <ProjectPage
-          project={current}
-          allProjects={projects}
-          onBackToSea={() => navigateSea(current.id)}
-        />
-      )}
-
-      {route.view === 'cv' && (
-        <CvPage
-          profile={profile}
-          projects={projects}
-          onBackToSea={() => navigateSea('inicio')}
-        />
-      )}
-
-      {route.view === 'contact' && (
-        <ContactPage
-          profile={profile}
-          onBackToSea={() => navigateSea('contacto')}
-          onNavigateCv={() => {
-            if (window.location.hash !== '#cv') {
-              window.history.pushState(null, '', '#cv');
-            }
-            setRoute(parseHash('#cv'));
-          }}
-        />
-      )}
-    </main>
+    <div className={"site " + route + (paused ? " paused" : "")}>
+      <div
+        key={route}
+        className="scene"
+        style={{
+          backgroundImage: art(route === "radar" ? "proyectos" : route),
+        }}
+      />
+      <div className="rain" aria-hidden="true" />
+      <header>
+        <a className="brand" href="#inicio" aria-label="Inicio">
+          <img src={base + "favicon.svg"} alt="" />
+          B.DA
+        </a>
+        <nav>
+          {[
+            ["proyectos", "Proyectos"],
+            ["cv", "CV"],
+            ["contacto", "Contacto"],
+          ].map(([key, name]) => (
+            <a
+              href={"#" + key}
+              key={key}
+              aria-current={
+                (project ? "proyectos" : route) === key ? "page" : undefined
+              }
+            >
+              {name}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main key={route} tabIndex={-1}>
+        {project ? (
+          <Project project={project} />
+        ) : (
+          {
+            inicio: <Home />,
+            proyectos: <Gallery />,
+            cv: <Experience />,
+            contacto: <Contact />,
+            radar: <Console />,
+          }[route]
+        )}
+      </main>
+      <footer>
+        <a className="scanner" href={route === "radar" ? "#inicio" : "#radar"}>
+          <Radar size={20} />
+          {route === "radar" ? "Inicio" : "Radar"}
+        </a>
+        <span>
+          <MapPin size={15} />
+          La Plata, AR
+        </span>
+        <Clock />
+        <button
+          aria-label={paused ? "Activar movimiento" : "Pausar movimiento"}
+          onClick={() => toggle(!paused)}
+        >
+          {paused ? <Play size={16} /> : <Pause size={16} />}
+        </button>
+      </footer>
+    </div>
   );
 }

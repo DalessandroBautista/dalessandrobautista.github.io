@@ -1,13 +1,14 @@
 # Portfolio de Bautista D'Alessandro
 
-Portfolio personal con formato de archipiélago navegable: cada isla representa
-un proyecto y una lancha viaja entre destinos. La escena se dibuja en Canvas y
-ofrece dos estilos visuales, ilustración 2D (predeterminado) y pixel.
+Portfolio en pixel art ambientado en La Plata de noche. El monitor abre un radar
+interactivo. También se puede entrar directamente a la galería, el CV y los
+canales de contacto. Las flechas izquierda y derecha cambian la señal del radar.
+Escape vuelve a la galería desde una ficha o al inicio desde otra pantalla.
 
 ## Stack
 
 - React 18 + Vite 5
-- Canvas 2D (sin dependencias pesadas de animación)
+- Escenas WebP, animaciones CSS y soporte para movimiento reducido
 - `lucide-react` para iconografía
 - ESLint para lint
 
@@ -41,16 +42,12 @@ Los datos de perfil y proyectos viven en `src/portfolio/content.js`:
   educación. El CV se resuelve en la app como
   `${import.meta.env.BASE_URL}cv.pdf` (y `cv-en.pdf`); en `content.js`
   sólo se guarda el nombre del archivo, sin barra inicial.
-- `projects`: islas en orden de navegación. `inicio` (home), `que-hay`
-  (agenda) y `copa-del-pueblo` (copa) son las únicas cargadas. Los repositorios
-  de Qué Hay y Copa del Pueblo son privados, por eso sus `repoUrl` son `null`
-  y sólo se muestran los enlaces publicados. En `inicio` ambos enlaces son
-  `null`; el contacto del perfil se muestra por separado.
-
-Las fuentes de los datos y su vigencia están documentadas en
-`docs/CONTENT_REVIEW.md`. Antes de sumar un proyecto, verificá que sus
-metadatos (título, descripción, URLs) sean reales y que el enlace que quieras
-mostrar sea público; el máximo previsto es seis islas.
+- `projects` reúne Qué Hay, Copa del Pueblo, Ludivo, BurgerMaps, OrbWisp y
+  Diagonal. Para sumar una ficha, agregá su imagen en `public/noche/<id>.webp`,
+  su ícono y su posición en el radar en `src/App.jsx`. Los puntos del radar son
+  ilustrativos. El enlace directo de una ficha es `#proyecto/<id>`.
+- Las rutas principales son `#inicio`, `#radar`, `#proyectos`, `#cv` y `#contacto`.
+  Las rutas anteriores de las islas también abren las fichas.
 
 ## Deploy en GitHub Pages
 
@@ -77,8 +74,8 @@ sin 404. El PDF vive en `public/` y Vite lo copia a `dist/`.
 public/                 archivos estáticos (CV, favicon)
 src/App.jsx             composición general y navegación
 src/portfolio/          contenido y escena del portfolio
-src/components/         componentes previos del sitio
-src/styles/             estilos globales y variables
+public/noche/           escenas de la ciudad en pixel art
+src/styles/night.css    estilos del portfolio nocturno
 .github/workflows/      workflow manual de deploy a GitHub Pages
 docs/                   contrato de implementación y revisión de contenido
 designs/                referencias visuales e historial de diseño
